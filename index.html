@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Plant Kingdom Quiz</title>
+  <style>
+    body {
+      font-family: Arial;
+      background-color: #cfe8f7;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .box {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      max-width: 600px;
+      margin: auto;
+    }
+
+    button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: #fff4b3;
+      font-size: 15px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .result-box {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>🌿 Plant Kingdom Quiz</h2>
+<div class="box" id="quiz"></div>
+
+<script>
+// sounds
+let clickSound = new Audio("https://actions.google.com/sounds/v1/cartoon/pop.ogg");
+let correctSound = new Audio("https://actions.google.com/sounds/v1/cartoon/boing.ogg");
+let wrongSound = new Audio("https://actions.google.com/sounds/v1/cartoon/cartoon_boing.ogg");
+
+let questions = [
+{q:"Which feature helps algae prepare their own food?", options:["Roots","Chlorophyll","Hyphae","Spores"], answer:"Chlorophyll"},
+{q:"Why are fungi called saprotrophs?", options:["Make food","Eat living plants","Feed on dead matter","Live in water"], answer:"Feed on dead matter"},
+{q:"Plant without roots, stems, leaves?", options:["Fern","Moss","Algae","Pine"], answer:"Algae"},
+{q:"Mosses are amphibians because?", options:["Live in water","Need water for reproduction","Have roots","Produce seeds"], answer:"Need water for reproduction"},
+{q:"Plant with rhizoids?", options:["Fern","Moss","Pine","Mango"], answer:"Moss"},
+{q:"Which reproduces using spores?", options:["Gymnosperms","Angiosperms","Ferns","Mango"], answer:"Ferns"},
+{q:"Function of spores?", options:["Food","Reproduction","Photosynthesis","Support"], answer:"Reproduction"},
+{q:"Gymnosperms have?", options:["Flowers","Fruits","Naked seeds","Small size"], answer:"Naked seeds"},
+{q:"Pine belongs to?", options:["Angiosperms","Gymnosperms","Mosses","Algae"], answer:"Gymnosperms"},
+{q:"Which produces flowers?", options:["Ferns","Mosses","Angiosperms","Gymnosperms"], answer:"Angiosperms"},
+
+{q:"Plant with chlorophyll?", options:["Fungi","Algae","Bacteria","Virus"], answer:"Algae"},
+{q:"Water plant without roots?", options:["Moss","Fern","Algae","Pine"], answer:"Algae"},
+{q:"Structure in fungi?", options:["Chlorophyll","Hyphae","Water","Cells"], answer:"Hyphae"},
+{q:"Spores under leaves?", options:["Moss","Fern","Pine","Mango"], answer:"Fern"},
+{q:"Grows on land mostly?", options:["Algae","Fungi","Both","None"], answer:"Fungi"},
+{q:"Correct match?", options:["Algae-land","Fungi-photosynthesis","Fern-spores","Pine-fruits"], answer:"Fern-spores"},
+{q:"Plant with cones?", options:["Mango","Pine","Rose","Grass"], answer:"Pine"},
+{q:"Seeds inside fruit?", options:["Gymnosperm","Angiosperm","Fern","Moss"], answer:"Angiosperm"},
+{q:"No flowers but has roots/stem/leaves?", options:["Moss","Fern","Algae","Fungi"], answer:"Fern"},
+{q:"Group with herbs, shrubs, trees?", options:["Gymnosperms","Angiosperms","Algae","Moss"], answer:"Angiosperms"},
+
+{q:"Parallel veins?", options:["Dicot","Monocot","Fern","Moss"], answer:"Monocot"},
+{q:"Fibrous roots?", options:["Monocot","Dicot","Fern","Algae"], answer:"Monocot"},
+{q:"Two cotyledons?", options:["Monocot","Dicot","Moss","Fern"], answer:"Dicot"},
+{q:"Monocot example?", options:["Mango","Rose","Rice","Pea"], answer:"Rice"},
+{q:"Reticulate venation?", options:["Grass","Rice","Mango","Wheat"], answer:"Mango"},
+{q:"Tap root system?", options:["Monocot","Dicot","Fern","Moss"], answer:"Dicot"},
+{q:"True statement?", options:["Monocots two cotyledons","Dicots parallel veins","Monocots one cotyledon","Dicots fibrous roots"], answer:"Monocots one cotyledon"},
+{q:"Hollow stem?", options:["Mango","Rose","Rice","Pea"], answer:"Rice"},
+{q:"No chlorophyll plant?", options:["Make food","Depend on others","Grow fast","Produce oxygen"], answer:"Depend on others"},
+{q:"Maximum variety?", options:["Mosses","Ferns","Gymnosperms","Angiosperms"], answer:"Angiosperms"}
+];
+
+let current = 0;
+let score = 0;
+
+// shuffle options
+function shuffle(arr){
+  return arr.sort(()=>Math.random()-0.5);
+}
+
+function loadQuestion(){
+  if(current >= questions.length){
+    showResult();
+    return;
+  }
+
+  let q = questions[current];
+  let options = shuffle([...q.options]);
+
+  let html = `<p><b>Q${current+1}. ${q.q}</b></p>`;
+
+  options.forEach(opt=>{
+    html += `<button onclick="check('${opt}')">${opt}</button>`;
+  });
+
+  document.getElementById("quiz").innerHTML = html;
+}
+
+function check(selected){
+  clickSound.play();
+
+  let correct = questions[current].answer;
+  let buttons = document.querySelectorAll("button");
+
+  buttons.forEach(btn=>{
+    btn.disabled = true;
+
+    if(btn.innerText === correct){
+      btn.style.background="#a8e6a3";
+    }
+
+    if(btn.innerText === selected && selected !== correct){
+      btn.style.background="#ffb3b3";
+    }
+  });
+
+  if(selected === correct){
+    score++;
+    correctSound.play();
+  } else {
+    wrongSound.play();
+  }
+
+  setTimeout(()=>{
+    current++;
+    loadQuestion();
+  },1200);
+}
+
+function showResult(){
+  let msg = score===30 ? "🌟 Excellent!" :
+            score>=20 ? "👏 Great Job!" :
+            score>=10 ? "👍 Good!" :
+            "💪 Keep Practicing!";
+
+  document.getElementById("quiz").innerHTML = `
+    <div class="result-box">
+      <h3>${msg}</h3>
+      <p>Your Score: <b>${score}/30</b></p>
+    </div>
+  `;
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
